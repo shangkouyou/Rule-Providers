@@ -1,0 +1,38 @@
+# ============================================================
+# 21US 规则集 —— 需要「美洲 / 欧洲」出口的站点
+# 用途：命中后走 config.yaml 中单独指定的策略（例：RULE-SET,21US,美国节点）
+# 维护：直接编辑本文件；mihomo 按 interval 自动拉取
+# 注意：本规则集在 rules 中必须排在 RULE-SET,21Proxy 之前，否则会被 21Proxy 抢先命中
+# 注意：行尾注释不会被解析，注释必须独立成行
+# ============================================================
+#
+# 为什么单独开一个规则集：
+#   有些站点按「出口 IP 所在地区」白名单放行，21Proxy 的默认出口（OUT-出口 → 台湾）
+#   会被直接 403。这类域名放进 21Proxy 是无效的——规则命中了，流量也出去了，
+#   但对端照样拒绝。它们必须走一个指定美国 / 欧洲出口的策略组。
+#
+# ------------------------------------------------------------
+# --- Logicc（LLM 使用平台，多租户 SaaS）---
+# ------------------------------------------------------------
+# app.logicc.com 有两层封锁：
+#   1) 对大陆 IP：Cloudflare 硬拦截（403 "blocked" 页，不是 JS 挑战）
+#   2) 对台/港/新/日 IP：同样 403。实测出口对比 ——
+#        台湾 403 / 香港 403 / 狮城 403 / 日本 403
+#        美国 200 / 欧洲 200
+#      即：只放行美洲与欧洲。21Proxy 默认走 OUT-出口(台湾)，所以放进 21Proxy 不生效。
+#
+# 域名覆盖说明（DOMAIN-SUFFIX,logicc.com 一条即覆盖全部）：
+#   - app.logicc.com        应用主体（Vite SPA，接口同源 /api）
+#   - clerk.logicc.com      Clerk 登录服务，他们自己 CNAME 到子域
+#   - api / auth / accounts / www / 裸域（www 与裸域在 Vercel 上）
+#   - 所有租户子域，形如 xxx.logicc.com（agcoaching / akima / 47design ……）
+#
+# 以下第三方是页面实测（headless Chrome NetLog）的真实依赖，一并走同一出口，
+# 避免登录会话的出口 IP 与页面不一致导致人机验证被卡：
+#   - *.client.protect.clerk.com / cdn.protect.clerk.com   Clerk 人机验证
+#   - sentry.dookapi.com                                   Sentry 错误上报
+#   - files.tlt-cdn.com                                    Tolt 推广追踪脚本
+DOMAIN-SUFFIX,logicc.com
+DOMAIN-SUFFIX,clerk.com
+DOMAIN-SUFFIX,dookapi.com
+DOMAIN-SUFFIX,tlt-cdn.com

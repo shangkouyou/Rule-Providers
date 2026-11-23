@@ -13,6 +13,7 @@ Rule-Providers/
 │   └── favicon.ico
 └── Mihomo/
     ├── 21Proxy.list
+    ├── 21US.list
     ├── 21LAN.list
     ├── UK-WI-FICalling.list
     └── ...（ACL4SSR 快照）
@@ -23,7 +24,8 @@ Rule-Providers/
 | 文件 | 规则数 | 说明 | 来源 |
 |---|---:|---|---|
 | `21LAN.list` | 154 | 强制直连白名单（银行 / 支付 / 政务 / 国内常用） | 自维护 |
-| `21Proxy.list` | 85 | 独立出口分组（交易所 / AI / 流媒体 / Meta 等） | 自维护 |
+| `21Proxy.list` | 125 | 独立出口分组（交易所 / AI / 流媒体 / Meta 等） | 自维护 |
+| `21US.list` | 4 | 需美洲/欧洲出口（按出口 IP 地区封锁，台湾等出口会 403） | 自维护 |
 | `Apple.list` | 29 |  | ACL4SSR 快照 |
 | `Bahamut.list` | 5 |  | ACL4SSR 快照 |
 | `BanAD.list` | 588 |  | ACL4SSR 快照 |
@@ -61,6 +63,13 @@ Rule-Providers/
 
 ```yaml
 rule-providers:
+  21US:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/shangkouyou/Rule-Providers/main/Mihomo/21US.list"
+    path: ./ruleset/21US.list
+    interval: 86400
   21Proxy:
     type: http
     behavior: classical
@@ -75,6 +84,18 @@ rule-providers:
     url: "https://raw.githubusercontent.com/shangkouyou/Rule-Providers/main/Mihomo/21LAN.list"
     path: ./ruleset/21LAN.list
     interval: 86400
+```
+
+### rules 中的顺序（重要）
+
+`21US` 必须排在 `21Proxy` **之前**，否则会被 `21Proxy` 抢先命中，仍然走 21Proxy 的默认出口：
+
+```yaml
+rules:
+  # ...
+  - RULE-SET,21US,美国节点        # 放最前，指定美国/欧洲出口
+  - RULE-SET,21Proxy,21Proxy     # 其余走 21Proxy 策略组
+  # ...
 ```
 
 ## 图标
@@ -95,6 +116,10 @@ icon: "https://raw.githubusercontent.com/shangkouyou/Rule-Providers/main/ICO/fav
 - ACL4SSR 相关文件为某一时点的快照，**不会随上游自动更新**；需要刷新时重新拉取覆盖即可。
 
 ## 变更记录
+
+- **2026-11-23**
+  - 新增 `21US.list`：放**按出口 IP 地区放行、只认美洲/欧洲**的域名。
+  - `21Proxy.list` 移除 Logicc 相关 4 条（`logicc.com`、`clerk.com`、`dookapi.com`、`tlt-cdn.com`），迁入 `21US.list`。
 
 - **2026-10-25**
   - 新建仓库，规则文件统一归入 `Mihomo/` 目录。
