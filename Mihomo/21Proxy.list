@@ -151,6 +151,26 @@ DOMAIN-SUFFIX,muse.ai
 DOMAIN-SUFFIX,meta.ai
 DOMAIN-SUFFIX,metaaivm.com
 
+# --- Logicc（LLM 使用平台，多租户）---
+# 说明：app.logicc.com 对大陆 IP 是 Cloudflare 硬拦截（403 "blocked"，不是 JS 挑战），
+#       实测 直连 403 / 走代理 200，必须代理。
+#       DOMAIN-SUFFIX,logicc.com 一条覆盖全部：
+#       - app.logicc.com        应用主体（Vite SPA，接口同源 /api）
+#       - clerk.logicc.com      Clerk 登录服务，他们自己 CNAME 到子域
+#       - api / auth / accounts / www / 裸域（www 与裸域在 Vercel 上）
+#       - 所有租户子域，形如 xxx.logicc.com（agcoaching / akima / 47design ……）
+#       以下第三方是页面实测的真实依赖：
+#       - *.client.protect.clerk.com / cdn.protect.clerk.com
+#                               Clerk 人机验证。让它和 app 同走代理，可避免
+#                               验证会话的出口 IP 与页面 IP 不一致导致登录被卡
+#                               （实测直连 1.35s / 代理 0.56s）
+#       - sentry.dookapi.com    Sentry 错误上报
+#       - files.tlt-cdn.com     Tolt 推广追踪脚本
+DOMAIN-SUFFIX,logicc.com
+DOMAIN-SUFFIX,clerk.com
+DOMAIN-SUFFIX,dookapi.com
+DOMAIN-SUFFIX,tlt-cdn.com
+
 # --- Dola AI（字节跳动海外豆包）---
 # 说明：dola.com 与 ciciai.com / cici.com 同属字节跳动 AI 助手体系；
 #       ciciai.com / cici.com 也在 ProxyGFWlist 中出现，由本规则抢先接管。
