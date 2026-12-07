@@ -151,6 +151,23 @@ DOMAIN-SUFFIX,muse.ai
 DOMAIN-SUFFIX,meta.ai
 DOMAIN-SUFFIX,metaaivm.com
 
+# --- Today AI（today.ai，个人 AI 助理；Next.js on Vercel，Cloudflare 前置）---
+# 说明：一条 DOMAIN-SUFFIX,today.ai 覆盖全部子域，不要再为子域重复写规则：
+#       - today.ai / www          主站（Vercel 构建，dpl= 前缀标识部署）
+#       - auth.today.ai           登录鉴权 → AWS ELB us-west-2（today-cloud-prod-auth）
+#       - api.today.ai            业务接口 → AWS ELB us-west-2（today-cloud-prod-api）
+#       - assets.today.ai         静态资源 → CloudFront（dh9at9s9puip3.cloudfront.net）
+#       - admin / embed / embed-staging / news / article / foundry / releases / staging
+#       - <hash>.prod.preview、web-pr-<n>.staging.preview
+#                                 Vercel 每个 PR/每次部署生成的预览域，同样归本规则接管
+#       登录页支持 Apple / Google / Microsoft / 邮箱四种方式，全部同源走 auth.today.ai，
+#       没有第三方 OAuth 域名需要单独放行（实测 /login 页面站外只有 PostHog）。
+#       出口实测：台/港/新/日/美/欧六条线路与直连均 200，无地区封锁，故归本组而非 21US。
+DOMAIN-SUFFIX,today.ai
+# 唯一站外依赖：PostHog 分析 SDK（us-assets.i.posthog.com）。直连 2.08s、代理 0.63s。
+# 缺了不影响功能，但会让首屏等一个慢请求；posthog.com 一并收敛，避免换区后漏掉 us./eu. 实例。
+DOMAIN-SUFFIX,posthog.com
+
 # --- Logicc（LLM 使用平台）---
 # 已迁移到 21US.list：该站按出口 IP 地区放行，只认美洲/欧洲，
 # 台/港/新/日 一律 403。21Proxy 默认出口（台湾）用不了，故不放在本文件。
