@@ -24,7 +24,7 @@ Rule-Providers/
 | 文件 | 规则数 | 说明 | 来源 |
 |---|---:|---|---|
 | `21LAN.list` | 154 | 强制直连白名单（银行 / 支付 / 政务 / 国内常用） | 自维护 |
-| `21Proxy.list` | 125 | 独立出口分组（交易所 / AI / 流媒体 / Meta 等） | 自维护 |
+| `21Proxy.list` | 127 | 独立出口分组（交易所 / AI / 流媒体 / Meta 等） | 自维护 |
 | `21US.list` | 4 | 需美洲/欧洲出口（按出口 IP 地区封锁，台湾等出口会 403） | 自维护 |
 | `Apple.list` | 29 |  | ACL4SSR 快照 |
 | `Bahamut.list` | 5 |  | ACL4SSR 快照 |
@@ -116,6 +116,10 @@ icon: "https://raw.githubusercontent.com/shangkouyou/Rule-Providers/main/ICO/fav
 - ACL4SSR 相关文件为某一时点的快照，**不会随上游自动更新**；需要刷新时重新拉取覆盖即可。
 
 ## 变更记录
+
+- **2026-12-07**
+  - `21Proxy.list` 新增 Today AI（`today.ai`）：一条 `DOMAIN-SUFFIX` 覆盖主站、`auth` / `api` / `assets` 子域以及全部 Vercel 预览域；实测台港新日美欧六个出口与直连均可通，**无地区封锁**，故留在 `21Proxy.list` 而非 `21US.list`。
+  - `21Proxy.list` 新增 `posthog.com`（Today AI 唯一的站外依赖，也覆盖其他站点的 PostHog 分析 SDK）。
 
 - **2026-11-23**
   - 新增 `21US.list`：放**按出口 IP 地区放行、只认美洲/欧洲**的域名。
