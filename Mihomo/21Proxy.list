@@ -202,13 +202,6 @@ DOMAIN-KEYWORD,shortmax
 DOMAIN-KEYWORD,dramabox
 DOMAIN-KEYWORD,topshort
 
-# --- 迪士尼 Disney+（地区锁定：直连会被重定向到 /welcome/unavailable，必须走代理）---
-DOMAIN-KEYWORD,disney
-# D+ 鉴权 / API：global.edge.bamgrid.com、disney.api.edge.bamgrid.com（域名里不含 disney，必须单列）
-DOMAIN-SUFFIX,bamgrid.com
-# D+ 流媒体 CDN：live-gen-*.mt.media.dssott.com
-DOMAIN-SUFFIX,dssott.com
-
 # --- Meta 全家桶 ---
 # 说明：muse.ai 未被其他 ruleset 命中，会落到 MATCH→漏网之鱼(DIRECT) 而超时；
 #       meta.com / facebook.com / fbcdn.net 在 ProxyGFWlist 命中，

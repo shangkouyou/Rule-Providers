@@ -16,6 +16,7 @@ Rule-Providers/
     ├── 21US.list
     ├── 21LAN.list
     ├── UK-WI-FICalling.list
+    ├── Disney.list
     └── ...（ACL4SSR 快照）
 ```
 
@@ -24,8 +25,9 @@ Rule-Providers/
 | 文件 | 规则数 | 说明 | 来源 |
 |---|---:|---|---|
 | `21LAN.list` | 154 | 强制直连白名单（银行 / 支付 / 政务 / 国内常用） | 自维护 |
-| `21Proxy.list` | 130 | 独立出口分组（交易所 / AI / 流媒体 / Meta 等） | 自维护 |
+| `21Proxy.list` | 127 | 独立出口分组（交易所 / AI / 流媒体 / Meta 等） | 自维护 |
 | `21US.list` | 4 | 需美洲/欧洲出口（按出口 IP 地区封锁，台湾等出口会 403） | 自维护 |
+| `Disney.list` | 4 | 迪士尼 / Disney+（地区封锁，须排在 ProxyMedia 之前） | 自维护 |
 | `Apple.list` | 29 |  | ACL4SSR 快照 |
 | `Bahamut.list` | 5 |  | ACL4SSR 快照 |
 | `BanAD.list` | 588 |  | ACL4SSR 快照 |
@@ -84,6 +86,13 @@ rule-providers:
     url: "https://raw.githubusercontent.com/shangkouyou/Rule-Providers/main/Mihomo/21LAN.list"
     path: ./ruleset/21LAN.list
     interval: 86400
+  Disney:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/shangkouyou/Rule-Providers/main/Mihomo/Disney.list"
+    path: ./ruleset/Disney.list
+    interval: 86400
 ```
 
 ### rules 中的顺序（重要）
@@ -95,6 +104,17 @@ rules:
   # ...
   - RULE-SET,21US,美国节点        # 放最前，指定美国/欧洲出口
   - RULE-SET,21Proxy,21Proxy     # 其余走 21Proxy 策略组
+  # ...
+```
+
+同理，`Disney` 必须排在 `ProxyMedia` **之前**。`ProxyMedia.list`（ACL4SSR 快照）里也有一份 disney / bamgrid / dssott 规则，不前置就会被它抢先命中：
+
+```yaml
+rules:
+  # ...
+  - RULE-SET,ChinaMedia,国内媒体
+  - RULE-SET,Disney,国外媒体       # 必须先于 ProxyMedia
+  - RULE-SET,ProxyMedia,国外媒体
   # ...
 ```
 
@@ -118,8 +138,11 @@ icon: "https://raw.githubusercontent.com/shangkouyou/Rule-Providers/main/ICO/fav
 ## 变更记录
 
 - **2026-12-14**
-  - `21Proxy.list` 新增迪士尼 Disney+（3 条）：`DOMAIN-KEYWORD,disney` 一条覆盖 `disneyplus.com` / `disney.com` / `disney.go.com` / `disney-plus.net` / `disneystreaming.com` 及全部子域；`bamgrid.com`（鉴权 / API：`global.edge.bamgrid.com`、`disney.api.edge.bamgrid.com`，域名里不含 disney）与 `dssott.com`（流媒体 CDN：`*.mt.media.dssott.com`）必须单列。
-  - 实测直连 `https://www.disneyplus.com/` 会被 302 到 `/welcome/unavailable`，标题 `Sorry, Disney+ is not available in your region.`；台湾出口返回完整首页（2.4 MB）。`global.edge.bamgrid.com/token` 直连 403、台湾 401（缺参数但网络可达）。**地区锁定，必须走代理**，故进 `21Proxy.list` 而非 `21US.list`（不要求固定美国出口）。
+  - 新增 **`Disney.list`**：迪士尼 / Disney+ 独立规则集（4 条），从 `21Proxy.list` 里拆出来单独维护。
+  - `DOMAIN-KEYWORD,disney` 覆盖 `disneyplus.com` / `disney.com` / `disney.go.com` / `disney-plus.net` / `disneystreaming.com` 及全部子域；`bamgrid.com`（鉴权 / API）和 `dssott.com`（视频流 CDN）域名里不含 disney，必须单列；另含 `hotstar.com`（Disney+ Hotstar，印度 / 东南亚，用不到可删）。
+  - 实测：直连 `https://www.disneyplus.com/` 会 302 到 `/welcome/unavailable`（`Sorry, Disney+ is not available in your region.`），台湾出口返回完整首页约 2.4 MB；`global.edge.bamgrid.com/token` 直连 403、代理 401。**地区封锁必须走代理**，但台港新日美都有落地，所以不做 `21US` 那种地区限定。
+  - **排序要求**：`RULE-SET,Disney` 必须放在 `RULE-SET,ProxyMedia` 之前。`ProxyMedia.list`（ACL4SSR 快照）里也有一份 disney / bamgrid / dssott 规则，不前置会被它抢走。
+  - `21Proxy.list` 维持 127 条不变（本次没有往里加东西）。
 
 - **2026-12-07**
   - `21Proxy.list` 新增 Today AI（`today.ai`）：一条 `DOMAIN-SUFFIX` 覆盖主站、`auth` / `api` / `assets` 子域以及全部 Vercel 预览域；实测台港新日美欧六个出口与直连均可通，**无地区封锁**，故留在 `21Proxy.list` 而非 `21US.list`。
