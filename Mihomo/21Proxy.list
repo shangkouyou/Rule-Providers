@@ -191,7 +191,9 @@ DOMAIN-KEYWORD,tubi
 DOMAIN-KEYWORD,crunchyroll
 DOMAIN-KEYWORD,max
 DOMAIN-KEYWORD,hbomax
-DOMAIN-KEYWORD,hbo
+# 不要用 DOMAIN-KEYWORD,hbo：会误匹配 dashboard（dash+hbo+ard），
+# 曾把 dashboard.stripe.com 等 dashboard.* 误打进本组；hbo. 只匹配 HBO 域
+DOMAIN-KEYWORD,hbo.
 DOMAIN-KEYWORD,hbonow
 DOMAIN-KEYWORD,hbogo
 DOMAIN-KEYWORD,discomax

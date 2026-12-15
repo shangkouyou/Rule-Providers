@@ -17,6 +17,7 @@ Rule-Providers/
     ├── 21LAN.list
     ├── UK-WI-FICalling.list
     ├── Disney.list
+    ├── Stripe.list
     └── ...（ACL4SSR 快照）
 ```
 
@@ -28,6 +29,7 @@ Rule-Providers/
 | `21Proxy.list` | 127 | 独立出口分组（交易所 / AI / 流媒体 / Meta 等） | 自维护 |
 | `21US.list` | 4 | 需美洲/欧洲出口（按出口 IP 地区封锁，台湾等出口会 403） | 自维护 |
 | `Disney.list` | 4 | 迪士尼 / Disney+（地区封锁，须排在 ProxyMedia 之前） | 自维护 |
+| `Stripe.list` | 12 | Stripe 支付平台 / Link（须排在 OpenAi / ProxyMedia / 21Proxy 之前，统一走 21Proxy） | 自维护 |
 | `Apple.list` | 29 |  | ACL4SSR 快照 |
 | `Bahamut.list` | 5 |  | ACL4SSR 快照 |
 | `BanAD.list` | 588 |  | ACL4SSR 快照 |
@@ -93,6 +95,13 @@ rule-providers:
     url: "https://raw.githubusercontent.com/shangkouyou/Rule-Providers/main/Mihomo/Disney.list"
     path: ./ruleset/Disney.list
     interval: 86400
+  Stripe:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/shangkouyou/Rule-Providers/main/Mihomo/Stripe.list"
+    path: ./ruleset/Stripe.list
+    interval: 86400
 ```
 
 ### rules 中的顺序（重要）
@@ -118,6 +127,19 @@ rules:
   # ...
 ```
 
+同理，`Stripe` 必须排在 `OpenAi` / `ProxyMedia` / `21Proxy` **之前**。`OpenAi.list` 与 `ProxyMedia.list` 里都有 `DOMAIN-SUFFIX,stripe.com`，不前置就会被它们抢走（支付页 / 风控走美国节点、静态资源直连）；另外 `21Proxy.list` 原有的 `DOMAIN-KEYWORD,hbo` 会误匹配 `dashboard.stripe.com`（dashboard 含子串 hbo），现已改为 `DOMAIN-KEYWORD,hbo.`。
+
+```yaml
+rules:
+  # ...
+  - RULE-SET,UnBan,全球直连
+  - RULE-SET,Stripe,21Proxy        # Stripe 全家统一走 21Proxy，必须在 OpenAi 之前
+  - RULE-SET,21Proxy,21Proxy
+  - RULE-SET,OpenAi,OpenAi
+  - RULE-SET,ProxyMedia,国外媒体
+  # ...
+```
+
 ## 图标
 
 `ICO/favicon.ico` 为 Mihomo 面板中策略组使用的图标：
@@ -136,6 +158,12 @@ icon: "https://raw.githubusercontent.com/shangkouyou/Rule-Providers/main/ICO/fav
 - ACL4SSR 相关文件为某一时点的快照，**不会随上游自动更新**；需要刷新时重新拉取覆盖即可。
 
 ## 变更记录
+
+- **2026-12-15**
+  - 新增 **`Stripe.list`**：Stripe 支付平台独立规则集（12 条），含 `stripe.com` / `stripecdn.com` / `stripe.network` / `stripe.net` / `stripe.dev` / `stripe.events` / `stripe.global` / `stripeassets.com` / `stripeusercontent.com` / `stripe-terminal-local-reader.net` / `link.com`（Link by Stripe）及 Terminal 用 S3 单域。
+  - 解决 Stripe 分流散落问题：`OpenAi.list`（第 18 行）和 `ProxyMedia.list`（第 375 行）均含 `DOMAIN-SUFFIX,stripe.com`，`b.stripecdn.com` / `m.stripe.network` 无规则落 MATCH，`dashboard.stripe.com` 又被 `DOMAIN-KEYWORD,hbo` 误命中 21Proxy；现在全部由 `Stripe.list` 在规则最前统一接管，走 21Proxy 策略组（与交易所同一出口）。
+  - `21Proxy.list`：`DOMAIN-KEYWORD,hbo` → `DOMAIN-KEYWORD,hbo.`（只匹配 HBO 域本身，不再误配 dashboard / 其他含 hbo 子串的域名；HBO Max / HBO Now / HBO GO 另有独立 keyword）。规则数仍为 127。
+  - **排序要求**：`RULE-SET,Stripe` 必须放在 `RULE-SET,OpenAi`、`RULE-SET,ProxyMedia`、`RULE-SET,21Proxy` 之前。
 
 - **2026-12-14**
   - 新增 **`Disney.list`**：迪士尼 / Disney+ 独立规则集（4 条），从 `21Proxy.list` 里拆出来单独维护。

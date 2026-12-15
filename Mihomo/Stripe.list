@@ -1,0 +1,60 @@
+# ============================================================
+# Stripe 支付平台规则集
+# ============================================================
+# 性质：自维护列表（不是 ACL4SSR 快照，不随上游变化）
+# 覆盖：Stripe 主站 / Dashboard / API / 支付页 / 静态资源 / 风控 / 终端
+#
+# 【为什么需要】
+#   原本 stripe 相关域名散落在 4 个地方，同一个 Stripe 会话被劈成 4 条链路：
+#     - OpenAi.list:     DOMAIN-SUFFIX,stripe.com   -> OpenAI 组（美国节点）
+#     - ProxyMedia.list: DOMAIN-SUFFIX,stripe.com   -> 国外媒体
+#     - 21Proxy.list:    DOMAIN-KEYWORD,hbo 误命中 dashboard.stripe.com
+#                        （dashboard = dash + hbo + ard）-> 21Proxy
+#     - b.stripecdn.com / m.stripe.network 无规则 -> MATCH 漏网之鱼 -> DIRECT
+#   dashboard 登录、js.stripe.com 支付脚本、m.stripe.com 风控、stripecdn 静态资源
+#   不在同一个出口 IP，Stripe 会要求重新验证甚至拒绝付款。
+#
+# 【在 rules 中的位置】
+#   必须放在 RULE-SET,OpenAi / RULE-SET,ProxyMedia / RULE-SET,21Proxy 之前，
+#   否则会被它们里面的 stripe.com 规则抢先命中。
+#   本规则集统一走 21Proxy 策略组（与交易所同一出口，出口稳定）。
+#
+# 【域名来源】
+#   docs.stripe.com/ips 官方域名清单 + ACL4SSR Stripe.list + v2fly data/stripe，
+#   全部经 DNS / TLS 证书核实归属 Stripe, LLC。
+
+# --- Stripe 主域（覆盖全部子域）---
+#   stripe.com / dashboard.stripe.com / api.stripe.com / js.stripe.com
+#   m.stripe.com / checkout.stripe.com / files.stripe.com / hooks.stripe.com
+#   billing / connect / connect-js / invoice / invoicedata / terminal
+#   verify / support / workbench / pay / payments / q / r / qr / auth
+#   buy / climate / errors / express / manage / merchant-ui-api / uploads ...
+DOMAIN-SUFFIX,stripe.com
+
+# --- 静态资源 CDN ---
+#   b.stripecdn.com / a / c / f / nb / nc / nf.stripecdn.com
+DOMAIN-SUFFIX,stripecdn.com
+
+# --- 风控 / 遥测 ---
+#   m.stripe.network 等
+DOMAIN-SUFFIX,stripe.network
+
+# --- 其他 Stripe 自有域 ---
+#   stripe.net   跳转到 stripe.com
+#   stripe.dev   Stripe 开发者站点
+#   stripe.events / stripe.global / stripeassets.com / stripeusercontent.com
+#   stripe-terminal-local-reader.net  Stripe Terminal 本地读卡器
+DOMAIN-SUFFIX,stripe.net
+DOMAIN-SUFFIX,stripe.dev
+DOMAIN-SUFFIX,stripe.events
+DOMAIN-SUFFIX,stripe.global
+DOMAIN-SUFFIX,stripeassets.com
+DOMAIN-SUFFIX,stripeusercontent.com
+DOMAIN-SUFFIX,stripe-terminal-local-reader.net
+
+# --- Link by Stripe（一键支付结账）---
+#   证书 O=Stripe, LLC
+DOMAIN-SUFFIX,link.com
+
+# --- Stripe Terminal 用 S3（域名里不含 stripe，必须单列）---
+DOMAIN,stripe-point-of-sale-us-west-2.s3.us-west-2.amazonaws.com
