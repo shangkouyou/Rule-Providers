@@ -26,7 +26,7 @@ Rule-Providers/
 | 文件 | 规则数 | 说明 | 来源 |
 |---|---:|---|---|
 | `21LAN.list` | 154 | 强制直连白名单（银行 / 支付 / 政务 / 国内常用） | 自维护 |
-| `21Proxy.list` | 127 | 独立出口分组（交易所 / AI / 流媒体 / Meta 等） | 自维护 |
+| `21Proxy.list` | 142 | 独立出口分组（交易所 / AI / 流媒体 / Meta 等） | 自维护 |
 | `21US.list` | 4 | 需美洲/欧洲出口（按出口 IP 地区封锁，台湾等出口会 403） | 自维护 |
 | `Disney.list` | 4 | 迪士尼 / Disney+（地区封锁，须排在 ProxyMedia 之前） | 自维护 |
 | `Stripe.list` | 12 | Stripe 支付平台 / Link（须排在 OpenAi / ProxyMedia / 21Proxy 之前，统一走 21Proxy） | 自维护 |
@@ -158,6 +158,14 @@ icon: "https://raw.githubusercontent.com/shangkouyou/Rule-Providers/main/ICO/fav
 - ACL4SSR 相关文件为某一时点的快照，**不会随上游自动更新**；需要刷新时重新拉取覆盖即可。
 
 ## 变更记录
+
+- **2026-12-20**
+  - `21Proxy.list` 新增 **Pickle**（pickle.com，AI 智能体 / 私人 AI Agent）相关规则（127 → 142 条）：
+    - 自有域：`pickle.com`（一条覆盖 www / app / cdn / downloads / builder / shop / open / open-alpha / open-dev）、`pickle.ai`（301 → pickle.com，同一 Vercel 部署）、`picklemem.com`（后端域，覆盖 `character-api-prod` / `character-avatars-prod` / `character-observability-prod` / `character-operator-prod`、`<kr|jp|sg|hk|tr>-prod.browser-session.picklemem.com` 等全部子域）。
+    - 官方 App 依赖（取自 `https://pickle.com/api/backend-endpoints` 的 `environment_document` prod 配置）：`d3h202kifjtcwm.cloudfront.net`（素材 / 媒体 CDN）、`d1w82wb16pm6sy.cloudfront.net`（downloads.pickle.com 实际 CNAME）、`df8ww7ecrf78h.cloudfront.net`（cdn.pickle.com 实际 CNAME）、`pickle-u5w3ao7e.livekit.cloud`（LiveKit 实时语音）、`stt-rt.soniox.com`（Soniox 实时语音转写）、`kernel.sh` / `onkernel.com`（Kernel 云端浏览器执行环境）。
+    - 开发 / 预览环境：`pickle-ai.vercel.app`、`*-pickle-ai.vercel.app`（前端 JS 判定的同项目预览域）、`interactive-character-five.vercel.app`（dev）、`interactive-character-alpha.vercel.app`（alpha）。
+    - 截图中的 `xdx-pickle.labi.de5.net` 实测是第三方「Pickle 邀请链接接力」社区页（非官方），只放行该主机，不放行整个 `de5.net`。
+    - 域名来源：`pickle.com` 首页 JS、`/api/backend-endpoints` 环境文档、Certspotter 证书 CT（pickle.com 11 个 / picklemem.com 655 个名称）、DNS 实测。
 
 - **2026-12-15**
   - 新增 **`Stripe.list`**：Stripe 支付平台独立规则集（12 条），含 `stripe.com` / `stripecdn.com` / `stripe.network` / `stripe.net` / `stripe.dev` / `stripe.events` / `stripe.global` / `stripeassets.com` / `stripeusercontent.com` / `stripe-terminal-local-reader.net` / `link.com`（Link by Stripe）及 Terminal 用 S3 单域。

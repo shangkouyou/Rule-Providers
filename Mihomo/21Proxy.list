@@ -168,6 +168,48 @@ DOMAIN-SUFFIX,today.ai
 # 缺了不影响功能，但会让首屏等一个慢请求；posthog.com 一并收敛，避免换区后漏掉 us./eu. 实例。
 DOMAIN-SUFFIX,posthog.com
 
+# --- Pickle（pickle.com，AI 智能体 / 私人 AI Agent，韩国团队）---
+# 说明：一条 DOMAIN-SUFFIX,pickle.com 覆盖主站与全部子域，不要再为子域重复写规则：
+#       - pickle.com / www                主站（Vercel）
+#       - app.pickle.com                  → Firebase Hosting（302 到 pickle.com）
+#       - cdn.pickle.com                  → CloudFront df8ww7ecrf78h.cloudfront.net
+#       - downloads.pickle.com            → CloudFront d1w82wb16pm6sy.cloudfront.net（客户端下载）
+#       - builder.pickle.com              → Notion 站点（external.notion.site）
+#       - shop.pickle.com                 → Shopify 商店
+#       - open / open-alpha / open-dev    公开预览环境（同一 Vercel 项目）
+#       - api.pickle.com                  仅出现在证书 CT 中，暂无 A 记录
+# pickle.ai 301 跳转到 pickle.com，同一个 Vercel 部署，一并收敛。
+# picklemem.com 是后端域，一条 DOMAIN-SUFFIX 覆盖全部子域：
+#       - character-api-prod / dev / alpha            业务 API（/api/backend-endpoints 下发）
+#       - character-avatars-prod / dev / alpha        角色头像 / 素材 → CloudFront
+#       - character-observability-prod / dev / alpha  观测 / 埋点上报
+#       - character-operator-prod / dev / alpha       运营后台
+#       - <kr|jp|sg|hk|tr>-prod.browser-session.picklemem.com  云端浏览器会话
+#       - <kr|jp>-prod.browser.picklemem.com / *.yolo-*        内部 / 预发环境
+DOMAIN-SUFFIX,pickle.com
+DOMAIN-SUFFIX,pickle.ai
+DOMAIN-SUFFIX,picklemem.com
+# 官方 App 固定依赖（来自 pickle.com/api/backend-endpoints 的 environment_document，prod）：
+#       - d3h202kifjtcwm.cloudfront.net       官方素材 / 媒体 CDN（pinned）
+#       - pickle-u5w3ao7e.livekit.cloud       实时语音（LiveKit Cloud）
+#       - stt-rt.soniox.com                   实时语音转写（Soniox）
+#       - kernel.sh / onkernel.com            Agent 云端浏览器执行环境（Kernel）
+DOMAIN,d3h202kifjtcwm.cloudfront.net
+DOMAIN,d1w82wb16pm6sy.cloudfront.net
+DOMAIN,df8ww7ecrf78h.cloudfront.net
+DOMAIN,pickle-u5w3ao7e.livekit.cloud
+DOMAIN,stt-rt.soniox.com
+DOMAIN-SUFFIX,kernel.sh
+DOMAIN-SUFFIX,onkernel.com
+# 开发 / 预览环境（前端 JS 将 *-pickle-ai.vercel.app 与下列域名视为同一项目）
+DOMAIN-SUFFIX,pickle-ai.vercel.app
+DOMAIN-KEYWORD,-pickle-ai.vercel.app
+DOMAIN,interactive-character-five.vercel.app
+DOMAIN,interactive-character-alpha.vercel.app
+
+# 第三方 Pickle 邀请链接接力页（社区维护，非官方；仅该主机，不要放行整个 de5.net）
+DOMAIN,xdx-pickle.labi.de5.net
+
 # --- Logicc（LLM 使用平台）---
 # 已迁移到 21US.list：该站按出口 IP 地区放行，只认美洲/欧洲，
 # 台/港/新/日 一律 403。21Proxy 默认出口（台湾）用不了，故不放在本文件。
