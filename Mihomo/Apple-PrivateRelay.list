@@ -1,0 +1,43 @@
+# ============================================================
+# Apple 隐私代理 / 外区服务规则集 (Apple-PrivateRelay)
+# ============================================================
+# 性质：自维护列表（不是 ACL4SSR 快照，不随上游变化）
+# 覆盖：iCloud 私密代理 (Private Relay) / OHTTP / Gateway /
+#       Apple 地图定位 (ls.apple.com) / Siri & Apple 智能 PCC / Apple News
+#
+# 【在 rules 中的位置】
+#   必须放在 RULE-SET,ProxyMedia 与 RULE-SET,Apple 之前：
+#   - ProxyMedia.list 含有 gspe1-ssl.ls.apple.com
+#   - Apple.list 含有 apple.com / icloud.com / apple-dns.net / apple.news 泛域名
+#   不前置会被它们抢先命中。
+#
+# 【说明：为什么不包含 cdn-apple.com】
+#   cdn-apple.com 是 Apple 模型/系统更新静态 CDN，建议始终直连国内满速
+#   （防 Apple 智能模型下载卡 13%），由 config.yaml 单独直连或走 Apple.list(DIRECT)。
+
+# --- iCloud 私密代理 / OHTTP & Gateway ---
+DOMAIN-SUFFIX,mask.icloud.com
+DOMAIN-SUFFIX,mask-h2.icloud.com
+DOMAIN-SUFFIX,mask-api.icloud.com
+DOMAIN-SUFFIX,mask-api.fe.apple-dns.net
+DOMAIN-SUFFIX,mask.apple-dns.net
+DOMAIN-SUFFIX,mask-t.apple-dns.net
+DOMAIN-SUFFIX,gateway.icloud.com
+
+# --- Apple 地图 / 定位 / 地理配置（去高德标）---
+DOMAIN-SUFFIX,ls.apple.com
+
+# --- Siri / Spotlight / Apple 智能 PCC 私有云中继 ---
+DOMAIN,guzzoni.apple.com
+DOMAIN-SUFFIX,smoot.apple.com
+DOMAIN-SUFFIX,siri.apple.com
+DOMAIN-SUFFIX,cp4.cloudflare.com
+DOMAIN-SUFFIX,apple-relay.apple.com
+DOMAIN-SUFFIX,apple-relay.cloudflare.com
+DOMAIN-SUFFIX,apple-relay.fastly-edge.com
+DOMAIN-SUFFIX,apple-relay.mask.apple-dns.net
+
+# --- Apple News ---
+DOMAIN-SUFFIX,news-edge.apple.com
+DOMAIN-SUFFIX,news-events.apple.com
+DOMAIN-SUFFIX,apple.news
