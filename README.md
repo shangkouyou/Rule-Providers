@@ -18,6 +18,7 @@ Rule-Providers/
     ├── UK-WI-FICalling.list
     ├── Disney.list
     ├── Stripe.list
+    ├── Apple-PrivateRelay.list
     └── ...（ACL4SSR 快照）
 ```
 
@@ -30,6 +31,7 @@ Rule-Providers/
 | `21US.list` | 4 | 需美洲/欧洲出口（按出口 IP 地区封锁，台湾等出口会 403） | 自维护 |
 | `Disney.list` | 4 | 迪士尼 / Disney+（地区封锁，须排在 ProxyMedia 之前） | 自维护 |
 | `Stripe.list` | 12 | Stripe 支付平台 / Link（须排在 OpenAi / ProxyMedia / 21Proxy 之前，统一走 21Proxy） | 自维护 |
+| `Apple-PrivateRelay.list` | 19 | Apple 隐私代理 / OHTTP / Gateway / 地图定位 / Siri & PCC / Apple News（须排在 ProxyMedia / Apple 之前） | 自维护 |
 | `Apple.list` | 29 |  | ACL4SSR 快照 |
 | `Bahamut.list` | 5 |  | ACL4SSR 快照 |
 | `BanAD.list` | 588 |  | ACL4SSR 快照 |
